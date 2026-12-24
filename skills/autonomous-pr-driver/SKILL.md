@@ -118,7 +118,9 @@ cadence + @-tag behaviour snapshot).
    re-converge: checks and bot reviews still reflect the pre-update commit; never hand
    off on stale-commit green.
 5. **Hand off.** **Ping the human to merge — never self-merge by default.**
-   Auto-merge (squash) **only** if the task/goal explicitly authorised it. If you
+   Auto-merge (squash) **only** if the task/goal explicitly authorised it, which
+   includes a standing auto-merge grant for this repo in the user's project
+   instructions (if **pr-auto-merge** is installed, apply its merge gate). If you
    stopped at **diminishing returns** (not zero-findings), say so: state it's good to
    merge on substance, give the evidence + recommendation, and **pause the loop**
    until the user decides — don't auto-start another round.
