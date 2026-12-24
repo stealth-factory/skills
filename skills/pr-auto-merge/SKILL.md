@@ -90,9 +90,11 @@ merging:
 - [ ] A grant covers this repo, and you opened this PR.
 - [ ] The PR is not on the "never auto-merge" list and is not a release PR.
 - [ ] **Required reviewer** has reviewed the finished work and has no
-      outstanding valid finding.
-- [ ] **Second reviewer** has reviewed, its valid findings are handled the same
-      way, **and it has approved**. Waived only if it is rate-limited.
+      outstanding valid finding. Its review must cover the current head, except
+      for the small follow-up commits described below.
+- [ ] **Second reviewer**, if the grant names one, has reviewed, its valid
+      findings are handled the same way, **and it has approved**. Waived only if
+      it is rate-limited. Skip this if the grant says `none`.
 - [ ] CI is green: every check has completed, and none failed or was cancelled.
 - [ ] No merge conflicts, and the PR is out of draft.
 
@@ -118,8 +120,11 @@ asked for, and don't ask again. Merge it, and say what wasn't tested.
 - **Rate limits waive only the second reviewer.** If the required one is
   unavailable, the PR waits for the user.
 - **Small follow-up commits.** A commit that only fixes review findings, or a
-  clean merge of the default branch, needs green CI but not a fresh review. If
-  you wrote new logic, including while resolving a conflict, ask for one more.
+  clean merge of the default branch, needs green CI but not a fresh review from
+  either reviewer. This is deliberate: otherwise a busy default branch restarts
+  the review every time. If you wrote new logic, including while resolving a
+  conflict, ask for one more. A review that arrives anyway still counts: handle
+  its findings.
 - **A failed lookup is missing evidence**, never "no findings". Look again.
 
 ### Never do this to pass the gate
