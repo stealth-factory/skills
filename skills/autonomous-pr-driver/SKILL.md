@@ -124,8 +124,12 @@ cadence + @-tag behaviour snapshot).
 5. **Hand off.** **Ping the human to merge — never self-merge by default.**
    Auto-merge (squash) **only** if the task/goal explicitly authorised it, which
    includes a standing auto-merge grant for this repo in the user's project
-   instructions (if **pr-auto-merge** is installed, apply its merge gate). If you
-   stopped at **diminishing returns** (not zero-findings), say so: state it's good to
+   instructions. Under a standing grant, apply the merge gate from **pr-auto-merge**.
+   If that skill isn't installed, merge only when **all** of these hold, and hand off
+   otherwise: you opened the PR, its base is the branch the grant names, nothing in the
+   grant excludes it, it isn't a release PR, and the merge is pinned to the commit you
+   checked. A standing grant never covers merging a whole stack: hand that off.
+   If you stopped at **diminishing returns** (not zero-findings), say so: state it's good to
    merge on substance, give the evidence + recommendation, and **pause the loop**
    until the user decides — don't auto-start another round.
    **On a stacked PR, `gh pr merge` does not work** — see below.

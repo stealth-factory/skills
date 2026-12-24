@@ -88,6 +88,10 @@ All of these, checked against the PR's **current head commit**, just before
 merging:
 
 - [ ] A grant covers this repo, and you opened this PR.
+- [ ] The PR's base is the branch the grant names. Read it again right before the
+      merge: pinning the commit doesn't catch a changed base.
+- [ ] The PR isn't part of a stack that would merge together. The grant covers one
+      PR at a time; leave a stack-wide merge to the user.
 - [ ] The PR is not on the "never auto-merge" list and is not a release PR.
 - [ ] **Required reviewer** has reviewed the finished work and has no
       outstanding valid finding. Its review must cover the current head, except
