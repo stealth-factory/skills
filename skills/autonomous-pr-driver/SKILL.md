@@ -4,7 +4,7 @@ description: "Autonomously drive a pull request to merge-ready — opening or at
 metadata:
   author: stealth-factory
   co-author: wiiiimm
-  version: "1.8.1"
+  version: "1.9.0"
 ---
 
 # Autonomous PR driver
@@ -65,7 +65,8 @@ cadence + @-tag behaviour snapshot).
    just its colour. CodeRabbit reports `state=success` with
    `description="Review rate limited"` — visually identical to a real pass, and it means
    that commit was **never reviewed**. Treat that as "reviewer has not reported on HEAD"
-   and either re-trigger it or say so explicitly at hand-off. (Observed on this repo:
+   and either re-trigger it or say so explicitly at hand-off. It blocks convergence
+   unless a standing-grant waiver in step 4 applies. (Observed on this repo:
    `"Review completed"` vs `"Review rate limited"`, both green.)
 3. **Resolve reviews.**
    - Enumerate **every open finding** — unresolved review threads **and** top-level
@@ -87,7 +88,15 @@ cadence + @-tag behaviour snapshot).
      **re-report-capable automated reviewers** (per-push, plus on-demand once
      re-triggered), *not* one-shot or human reviewers (see the checklist). Mind the
      cadence: **on-demand** reviewers don't re-review a new commit until you
-     re-trigger them.
+     re-trigger them. **Standing-grant waivers**, only under a standing
+     auto-merge grant (step 5):
+     - *Rate limit:* a reviewer the grant names as waived while rate-limited doesn't
+       block convergence while its check says so. No other reviewer is waived.
+     - *Small follow-ups:* a commit that only fixes review findings, or a clean merge of
+       the base branch, needs green checks but no fresh review. New logic does,
+       including in a conflict resolution.
+
+     Every finding already posted still needs a verdict. Report any waiver at hand-off.
    - **No open finding (thread or issue comment) remains valid on HEAD.** Stale
      re-posts and rejected/"wontfix" items don't block; **don't chase
      non-deterministic bots to zero comments** — they re-post regardless.
@@ -116,10 +125,15 @@ cadence + @-tag behaviour snapshot).
    installed alongside) — non-destructively; escalate if a conflict isn't safe to
    auto-resolve. That push creates a **new HEAD**, so **go back to step 2** and
    re-converge: checks and bot reviews still reflect the pre-update commit; never hand
-   off on stale-commit green.
+   off on stale-commit green. (Under a standing grant, a clean update needs fresh
+   checks only: see the step 4 waivers.)
 5. **Hand off.** **Ping the human to merge — never self-merge by default.**
-   Auto-merge (squash) **only** if the task/goal explicitly authorised it. If you
-   stopped at **diminishing returns** (not zero-findings), say so: state it's good to
+   Auto-merge (squash) **only** if the task/goal explicitly authorised it, which
+   includes a standing auto-merge grant for this repo in the user's project
+   instructions. Under a standing grant, apply the merge gate from **pr-auto-merge**.
+   If that skill isn't installed, you can't check the grant's conditions, so hand off.
+   A standing grant never covers merging a whole stack: hand that off too.
+   If you stopped at **diminishing returns** (not zero-findings), say so: state it's good to
    merge on substance, give the evidence + recommendation, and **pause the loop**
    until the user decides — don't auto-start another round.
    **On a stacked PR, `gh pr merge` does not work** — see below.
@@ -313,7 +327,7 @@ correctness, security, or a documented requirement, not niche/style/theoretical.
 
 **This exit is *earlier*, not *lighter* — it still honours the convergence gates.**
 All required checks must pass, **every expected reviewer must have reported on the
-current HEAD**, and **every open finding still needs a terminal verdict**: give the
+current HEAD** (or be covered by a step 4 standing-grant waiver), and **every open finding still needs a terminal verdict**: give the
 remaining niche/trivial ones `Kept (with reason): diminishing returns` in the status
 table before you pause. What changes here is only that you stop *generating new
 rounds* — you do not skip a gate, self-merge, or leave findings dangling.
@@ -352,12 +366,13 @@ mode this prevents — it burns budget and, past the real issues, improves nothi
 - [ ] All **required** checks green (ignore neutral/skipped + human-gated approvers).
 - [ ] **No green check is actually a non-review** — read each check's *description*, not
       just its state (CodeRabbit: `success` + `"Review rate limited"` = never looked).
+      Only a step 4 standing-grant waiver lets one through, and the hand-off says so.
 - [ ] **Comment-only reviewers accounted for** — ones that post no status check (Codex)
       never appear in the rollup. Before calling it silence, check their non-check signal
       (Codex's observed 👍 reaction — exact login, current HEAD; recipe in
       `known-bots.md`). Only with neither a finding nor a reaction is it silence: bound
       the wait and **disclose it** rather than scoring it clean.
-- [ ] **Every expected automated reviewer has weighed in on the current HEAD SHA** — cadence-aware: **per-push** reviewers re-review automatically (their check completed on HEAD and/or a review/inline/issue comment on HEAD); **on-demand** reviewers must be **explicitly re-triggered** (`@bot review`) if you need their pass — **on the final/converged HEAD, not on intermediate fix rounds** (each request is a metered review; a fix to a final-pass finding makes a new final HEAD that gets its own pass, so it's once per *final* HEAD, not one per PR) — don't silently exclude them, and don't hand off until a needed on-demand reviewer has actually re-reported on HEAD (or you've decided its sign-off isn't required and said so in the summary). Don't block on one-shot or human reviewers who won't re-post each push (their findings are covered by the next item).
+- [ ] **Every expected automated reviewer has weighed in on the current HEAD SHA** — cadence-aware: **per-push** reviewers re-review automatically (their check completed on HEAD and/or a review/inline/issue comment on HEAD); **on-demand** reviewers must be **explicitly re-triggered** (`@bot review`) if you need their pass — **on the final/converged HEAD, not on intermediate fix rounds** (each request is a metered review; a fix to a final-pass finding makes a new final HEAD that gets its own pass, so it's once per *final* HEAD, not one per PR) — don't silently exclude them, and don't hand off until a needed on-demand reviewer has actually re-reported on HEAD (or you've decided its sign-off isn't required and said so in the summary). Don't block on one-shot or human reviewers who won't re-post each push (their findings are covered by the next item), or on one covered by a step 4 standing-grant waiver.
 - [ ] **Every open finding triaged** — both unresolved review threads *and* top-level issue-comment findings, enumerated in full (not time/`commit_id`-filtered), each reaching a **terminal verdict** (fixed / rejected / verified-stale-in-file / kept-with-reason). A **`Deferred`** finding blocks hand-off unless it's tracked in a follow-up *and* the human has accepted the deferral.
 - [ ] Rejections each have a one-line reason comment.
 - [ ] **Fixes pushed in batched rounds, not per-finding** — each push carried a fully
