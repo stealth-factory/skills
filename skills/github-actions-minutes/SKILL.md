@@ -34,7 +34,9 @@ python3 scripts/measure-minutes.py OWNER/REPO --days 7
 
 The path is relative to this skill. It is read-only and needs `gh` signed in with read
 access to Actions. It estimates billed minutes per workflow **and event**, which shows
-the same workflow running on both the PR and `main`. It samples runs, so treat small rows
+the same workflow running on both the PR and `main`. Rows are ordered by likely cost,
+with a total per runner type, because a macOS minute costs about ten times a Linux one.
+If the last line says TOO LOW, some days had more runs than the API lists. It samples runs, so treat small rows
 as rough and raise `--sample` before acting on a close call. The billing page is the
 source of truth for the total; it is per organisation, so measure other repos too.
 
